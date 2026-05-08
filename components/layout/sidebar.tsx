@@ -18,6 +18,7 @@ import {
     ChevronRight,
     Wallet,
     LogOut,
+    X,
 } from 'lucide-react';
 
 interface NavItem {
@@ -120,7 +121,12 @@ const navItems: NavItem[] = [
     },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+    mobileOpen?: boolean;
+    onMobileClose?: () => void;
+}
+
+export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
     const [expandedItems, setExpandedItems] = useState<string[]>(['Accounts', 'Sales']);
@@ -146,105 +152,148 @@ export function Sidebar() {
         router.push('/login');
     };
 
-    return (
-        <aside className="fixed left-0 top-0 z-40 h-screen w-64 bg-sidebar text-sidebar-foreground">
-            <div className="flex h-full flex-col">
-                {/* Logo */}
-                <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-6">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-                        <Wallet className="h-5 w-5 text-primary-foreground" />
-                    </div>
-                    <div>
-                        <h1 className="text-lg font-semibold text-white">Hisabkitab</h1>
-                        <p className="text-xs text-sidebar-muted">Accounting System</p>
-                    </div>
-                </div>
+    const handleNavClick = () => {
+        // Close mobile sidebar on navigation
+        if (onMobileClose) onMobileClose();
+    };
 
-                {/* Navigation */}
-                <nav className="flex-1 overflow-y-auto px-3 py-4 sidebar-scrollbar">
-                    <ul className="space-y-1">
-                        {navItems.map(item => (
-                            <li key={item.label}>
-                                {item.children ? (
-                                    <div>
-                                        <button
-                                            onClick={() => toggleExpand(item.label)}
-                                            className={cn(
-                                                'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                                                isParentActive(item)
-                                                    ? 'bg-sidebar-accent text-white'
-                                                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-white'
-                                            )}
-                                        >
-                      <span className="flex items-center gap-3">
-                        <item.icon className="h-5 w-5" />
-                          {item.label}
-                      </span>
-                                            {expandedItems.includes(item.label) ? (
-                                                <ChevronDown className="h-4 w-4" />
-                                            ) : (
-                                                <ChevronRight className="h-4 w-4" />
-                                            )}
-                                        </button>
-                                        {expandedItems.includes(item.label) && (
-                                            <ul className="mt-1 space-y-1 pl-11">
-                                                {item.children.map(child => (
-                                                    <li key={child.href}>
-                                                        <Link
-                                                            href={child.href}
-                                                            className={cn(
-                                                                'block rounded-lg px-3 py-2 text-sm transition-colors',
-                                                                isActive(child.href)
-                                                                    ? 'bg-primary text-primary-foreground'
-                                                                    : 'text-sidebar-muted hover:bg-sidebar-accent/50 hover:text-white'
-                                                            )}
-                                                        >
-                                                            {child.label}
-                                                        </Link>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <Link
-                                        href={item.href!}
+    const sidebarContent = (
+        <aside className="flex h-full w-64 flex-col bg-sidebar text-sidebar-foreground">
+            {/* Logo */}
+            <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-6">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary">
+                    <Wallet className="h-5 w-5 text-primary-foreground" />
+                </div>
+                <div className="min-w-0">
+                    <h1 className="text-lg font-semibold text-white">Hisabkitab</h1>
+                    <p className="text-xs text-sidebar-muted">Accounting System</p>
+                </div>
+                {/* Mobile close button */}
+                {onMobileClose && (
+                    <button
+                        onClick={onMobileClose}
+                        className="ml-auto text-sidebar-muted hover:text-white transition-colors lg:hidden"
+                        aria-label="Close menu"
+                    >
+                        <X className="h-5 w-5" />
+                    </button>
+                )}
+            </div>
+
+            {/* Navigation */}
+            <nav className="flex-1 overflow-y-auto px-3 py-4 sidebar-scrollbar">
+                <ul className="space-y-1">
+                    {navItems.map(item => (
+                        <li key={item.label}>
+                            {item.children ? (
+                                <div>
+                                    <button
+                                        onClick={() => toggleExpand(item.label)}
                                         className={cn(
-                                            'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                                            isActive(item.href!)
-                                                ? 'bg-primary text-primary-foreground'
+                                            'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                                            isParentActive(item)
+                                                ? 'bg-sidebar-accent text-white'
                                                 : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-white'
                                         )}
                                     >
-                                        <item.icon className="h-5 w-5" />
-                                        {item.label}
-                                    </Link>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
+                                        <span className="flex items-center gap-3">
+                                            <item.icon className="h-5 w-5 shrink-0" />
+                                            {item.label}
+                                        </span>
+                                        {expandedItems.includes(item.label) ? (
+                                            <ChevronDown className="h-4 w-4 shrink-0" />
+                                        ) : (
+                                            <ChevronRight className="h-4 w-4 shrink-0" />
+                                        )}
+                                    </button>
+                                    {expandedItems.includes(item.label) && (
+                                        <ul className="mt-1 space-y-1 pl-11">
+                                            {item.children.map(child => (
+                                                <li key={child.href}>
+                                                    <Link
+                                                        href={child.href}
+                                                        onClick={handleNavClick}
+                                                        className={cn(
+                                                            'block rounded-lg px-3 py-2 text-sm transition-colors',
+                                                            isActive(child.href)
+                                                                ? 'bg-primary text-primary-foreground'
+                                                                : 'text-sidebar-muted hover:bg-sidebar-accent/50 hover:text-white'
+                                                        )}
+                                                    >
+                                                        {child.label}
+                                                    </Link>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            ) : (
+                                <Link
+                                    href={item.href!}
+                                    onClick={handleNavClick}
+                                    className={cn(
+                                        'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                                        isActive(item.href!)
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-white'
+                                    )}
+                                >
+                                    <item.icon className="h-5 w-5 shrink-0" />
+                                    {item.label}
+                                </Link>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </nav>
 
-                {/* Footer */}
-                <div className="border-t border-sidebar-border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sidebar-accent text-sm font-medium text-white">
-                            A
-                        </div>
-                        <div className="flex-1 overflow-hidden">
-                            <p className="truncate text-sm font-medium text-white">Admin User</p>
-                            <p className="truncate text-xs text-sidebar-muted">admin@company.com</p>
-                        </div>
-                        <button
-                            onClick={handleLogout}
-                            title="Logout"
-                            className="text-sidebar-muted hover:text-white transition-colors"
-                        >
-                            <LogOut className="h-4 w-4" />
-                        </button>
+            {/* Footer */}
+            <div className="border-t border-sidebar-border p-4">
+                <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sm font-medium text-white">
+                        A
                     </div>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-white">Admin User</p>
+                        <p className="truncate text-xs text-sidebar-muted">admin@company.com</p>
+                    </div>
+                    <button
+                        onClick={handleLogout}
+                        title="Logout"
+                        className="shrink-0 text-sidebar-muted hover:text-white transition-colors"
+                    >
+                        <LogOut className="h-4 w-4" />
+                    </button>
                 </div>
             </div>
         </aside>
+    );
+
+    return (
+        <>
+            {/* Desktop sidebar — always visible on lg+ */}
+            <div className="hidden lg:fixed lg:left-0 lg:top-0 lg:z-40 lg:flex lg:h-screen">
+                {sidebarContent}
+            </div>
+
+            {/* Mobile sidebar — slide-in drawer */}
+            {/* Backdrop */}
+            {mobileOpen && (
+                <div
+                    className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+                    onClick={onMobileClose}
+                    aria-hidden="true"
+                />
+            )}
+            {/* Drawer */}
+            <div
+                className={cn(
+                    'fixed left-0 top-0 z-50 h-full transform transition-transform duration-300 ease-in-out lg:hidden',
+                    mobileOpen ? 'translate-x-0' : '-translate-x-full'
+                )}
+            >
+                {sidebarContent}
+            </div>
+        </>
     );
 }
